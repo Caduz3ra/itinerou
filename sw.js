@@ -1,5 +1,5 @@
 // Service worker: guarda o app no aparelho para abrir rápido, mesmo sem internet
-const CACHE = 'itinerou-app-v1';
+const CACHE = 'itinerou-app-v2';
 const ARQUIVOS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const ESPERA_REDE = 2000;   // internet ruim: espera no máximo 2s pela versão nova
 

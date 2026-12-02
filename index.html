@@ -203,8 +203,45 @@
     .ativ.feito { opacity: .7; }
     .mapa-btn { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--muted); }
     .mapa-btn svg { width: 17px; height: 17px; }
+    /* arrastar para reordenar */
+    .alca-arrastar { flex: none; width: 24px; margin: -12px -8px -12px -6px; display: grid; place-items: center; color: var(--faint); touch-action: none; cursor: grab; }
+    .alca-arrastar svg { width: 18px; height: 18px; }
+    .ativ-wrap.arrastando { position: fixed; z-index: 40; pointer-events: none; }
+    .ativ-wrap.arrastando .ativ { box-shadow: 0 14px 30px rgba(0,0,0,.28); transform: scale(1.02); }
+    .ativ-ph { border: 2px dashed var(--accent); border-radius: 14px; margin-bottom: 6px; background: var(--accent-soft); }
+    body.arrastando { user-select: none; -webkit-user-select: none; touch-action: none; }
+    .ativ.pisca { animation: pisca 1.2s ease; }
+    @keyframes pisca { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 25% { box-shadow: 0 0 0 3px var(--accent); } }
+    .pos-ativ { font-size: 13px; color: var(--muted); text-align: center; margin-top: 10px; padding: 8px; border-radius: 10px; line-height: 1.45; }
+    .pos-ativ:empty { display: none; }
+    .pos-ativ.pisca-txt { animation: piscaTxt 1s ease; }
+    @keyframes piscaTxt { 0% { background: var(--accent-soft); } 100% { background: transparent; } }
+    /* ocultar dias */
+    .roteiro-acoes { display: flex; justify-content: flex-end; gap: 14px; margin: 0 2px 8px; }
+    .roteiro-acoes button { font-size: 13px; font-weight: 600; color: var(--accent-texto); padding: 4px 2px; }
+    .dia-cab { cursor: pointer; }
+    .dia-toggle { width: 26px; height: 26px; display: grid; place-items: center; color: var(--muted); margin-right: -4px; }
+    .dia-toggle svg { width: 18px; height: 18px; transition: transform .15s; }
+    .dia.recolhido .dia-toggle svg { transform: rotate(-90deg); }
+    .dia.recolhido .dia-lista { display: none; }
+    .dia.recolhido { margin-bottom: 10px; }
+    .dia-cont { font-size: 12px; font-weight: 600; color: var(--muted); }
 
     /* ---------- Vouchers ---------- */
+    .pastas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .pasta { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 12px; text-align: left; }
+    .pasta .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #fff; flex: none; background: linear-gradient(135deg, #64748b, #334155); }
+    .pasta .ic svg { width: 22px; height: 22px; }
+    .pasta .ic.t-voo { background: linear-gradient(135deg, #0ea5e9, #6366f1); }
+    .pasta .ic.t-onibus { background: linear-gradient(135deg, #10b981, #0d9488); }
+    .pasta .ic.t-carro { background: linear-gradient(135deg, #f97316, #f43f5e); }
+    .pasta .ic.t-hotel { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+    .pasta .ic.t-passeio { background: linear-gradient(135deg, #f59e0b, #f97316); }
+    .pasta b { display: block; font-size: 15px; }
+    .pasta small { color: var(--muted); font-size: 12.5px; }
+    .migalha { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 2px 12px; font-size: 15px; }
+    .migalha button { color: var(--accent-texto); font-weight: 600; padding: 4px 0; }
+    .migalha span { color: var(--faint); }
     .vouchers { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
     .voucher { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; text-align: left; display: flex; flex-direction: column; }
     .voucher .thumb { aspect-ratio: 4 / 3; display: grid; place-items: center; color: #fff; position: relative; overflow: hidden; background: linear-gradient(135deg, #64748b, #334155); }
@@ -260,7 +297,12 @@
     .info-roteiro { font-size: 13.5px; color: var(--muted); padding: 4px 2px; }
 
     /* ---------- Notas ---------- */
-    .notas { min-height: 55vh; font-size: 15.5px; }
+    .notas { min-height: 110px; font-size: 15.5px; }
+    .nota-nova { margin-bottom: 14px; }
+    .nota-nova .btn { margin-top: 8px; }
+    .nota { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; }
+    .nota .txt { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
+    .nota small { display: block; color: var(--faint); font-size: 12px; margin-top: 6px; }
     .salvo { font-size: 12.5px; color: var(--faint); text-align: right; margin-top: 6px; min-height: 18px; }
 
     /* ---------- Janelas (bottom sheet) ---------- */
@@ -417,8 +459,11 @@
     <div id="abaGastos" class="oculto"></div>
     <div id="abaChecklist" class="oculto"></div>
     <div id="abaNotas" class="oculto">
-      <textarea class="input notas" id="txtNotas" placeholder="Observações da viagem: reservas, telefones, lembretes, o que levar..." oninput="notasAlteradas()"></textarea>
-      <div class="salvo" id="notasStatus"></div>
+      <form class="nota-nova" onsubmit="event.preventDefault(); adicionarNota();">
+        <textarea class="input notas" id="txtNotas" maxlength="5000" placeholder="Nova nota: reserva, telefone, lembrete, o que levar..."></textarea>
+        <button class="btn btn-primary" type="submit"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Salvar nota</button>
+      </form>
+      <div id="listaNotas"></div>
     </div>
   </section>
 </main>
@@ -479,6 +524,7 @@
       <button type="button" class="btn" onclick="moverAtividade(1)"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>Descer</button>
       <button type="button" class="btn btn-perigo" onclick="excluirAtividade()" aria-label="Excluir"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
     </div>
+    <div class="pos-ativ" id="faPos"></div>
   </form>
 </div></div>
 
@@ -525,6 +571,7 @@
   <h3 id="tituloFormVoucher">Novo voucher</h3>
   <form onsubmit="event.preventDefault(); salvarVoucher();">
     <div class="field"><span class="rot">Tipo</span><div class="chips" id="fvoTipos"></div></div>
+    <div class="field"><span class="rot">Ida / Volta (opcional)</span><div class="chips" id="fvoSentidos"></div></div>
     <div class="field"><label>Título</label><input class="input" id="fvoTitulo" maxlength="80" placeholder="Ex.: Voo de ida - GOL" required></div>
     <div class="field">
       <span class="rot">Arquivo (imagem ou PDF)</span>
@@ -540,6 +587,19 @@
     <div class="linha-btns">
       <button type="button" class="btn btn-perigo" id="fvoExcluir" style="width:auto" onclick="excluirVoucher()" aria-label="Excluir"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
       <button class="btn btn-primary" type="submit" id="fvoSalvar">Salvar</button>
+    </div>
+  </form>
+</div></div>
+
+<!-- Nota (editar) -->
+<div class="sheet" id="sheetNota"><div class="fundo" onclick="fecharSheet('sheetNota')"></div><div class="caixa">
+  <div class="alca"></div>
+  <h3>Editar nota</h3>
+  <form onsubmit="event.preventDefault(); salvarNota();">
+    <div class="field"><textarea class="input" id="fnTexto" rows="8" maxlength="5000" required></textarea></div>
+    <div class="linha-btns">
+      <button type="button" class="btn btn-perigo" style="width:auto" onclick="excluirNota()" aria-label="Excluir"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
+      <button class="btn btn-primary" type="submit">Salvar</button>
     </div>
   </form>
 </div></div>
@@ -623,6 +683,10 @@
     outro: '<svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>',
     pin: '<svg viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>',
     check: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+    grip: '<svg viewBox="0 0 24 24"><path d="M4 8h16"/><path d="M4 12h16"/><path d="M4 16h16"/></svg>',
+    seta: '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
+    ida: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
+    volta: '<svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>',
     cal: '<svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>',
     plus: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
     nota: '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
@@ -644,6 +708,7 @@
   let aba = 'roteiro';
   let editando = null;       // registro em edição no formulário aberto
   let corSel = '', tipoSel = 'outro', arquivoNovo = null;
+  let sentidoSel = '', pastaV = null, sentidoV = null;   // vouchers: ida/volta escolhido no formulário + pasta aberta
 
   // ---------- Utilidades ----------
   function $(id) { return document.getElementById(id); }
@@ -1349,7 +1414,7 @@
   }
 
   function abrirViagem(id) {
-    vid = id; diaSel = null;
+    vid = id; diaSel = null; pastaV = null; sentidoV = null;
     history.pushState({ tela: 'viagem' }, '');
     $('telaLista').classList.add('oculto'); $('telaViagem').classList.remove('oculto');
     $('btnVoltar').classList.remove('oculto'); $('logoTopo').classList.add('oculto');
@@ -1366,7 +1431,7 @@
     if (!viagemAtual()) return;
     renderCabecalho();
     renderRoteiro(); renderVouchers(); renderGastos(); renderChecklist();
-    if (document.activeElement !== $('txtNotas')) $('txtNotas').value = viagemAtual().obs || '';
+    renderNotas();
     atualizarFab();
   }
   function renderCabecalho() {
@@ -1421,22 +1486,36 @@
     if (s) return 'Saída: ' + esc(s);
     return '';
   }
+  // Dias ocultos (recolhidos): preferência só deste aparelho
+  const LS_OCULTOS = 'itinerou_dias_ocultos';
+  let ocultos = lsGet(LS_OCULTOS, {});
+  function diasOcultos() { return ocultos[vid] || (ocultos[vid] = []); }
+  function alternarDia(d) {
+    const l = diasOcultos(), i = l.indexOf(d);
+    if (i >= 0) l.splice(i, 1); else l.push(d);
+    lsSet(LS_OCULTOS, ocultos); renderRoteiro();
+  }
+  function recolherTodos(sim) { ocultos[vid] = sim ? diasDaViagem() : []; lsSet(LS_OCULTOS, ocultos); renderRoteiro(); }
   function renderRoteiro() {
-    const v = viagemAtual(), hoje = hojeISO(), dias = diasDaViagem(), ats = dadosAtuais().atividades;
+    if (arr) return;   // arrastando: redesenha ao soltar
+    const v = viagemAtual(), hoje = hojeISO(), dias = diasDaViagem(), ats = dadosAtuais().atividades, ocl = diasOcultos();
     $('diasNav').innerHTML = dias.map(d => {
       const dt = dataLocal(d);
       return '<button class="dia-chip' + (d === hoje ? ' hoje' : '') + '" id="chip-' + d + '" onclick="irParaDia(\'' + d + '\')"><span>' + SEM[dt.getDay()] + '</span><b>' + dt.getDate() + '</b></button>';
     }).join('');
     if (!diaSel || !dias.includes(diaSel)) diaSel = dias.includes(hoje) ? hoje : dias[0];
     marcarChip(diaSel, true);
-    let html = dias.map(d => {
+    let html = '<div class="roteiro-acoes"><button onclick="recolherTodos(true)">Recolher todos</button><button onclick="recolherTodos(false)">Expandir todos</button></div>' + dias.map(d => {
       const n = diasEntre(v.data_inicio, d) + 1, foraDatas = d < v.data_inicio || d > v.data_fim;
-      const lista = ats.filter(a => a.data === d);
-      return '<section class="dia" id="dia-' + d + '"><div class="dia-cab"><span class="dia-num">' + (foraDatas ? 'Fora' : 'Dia ' + n) + '</span><h3>' + fmtDia(d) + '</h3>' +
+      const lista = ats.filter(a => a.data === d), rec = ocl.includes(d);
+      return '<section class="dia' + (rec ? ' recolhido' : '') + '" id="dia-' + d + '"><div class="dia-cab" onclick="alternarDia(\'' + d + '\')">' +
+        '<span class="dia-toggle" aria-label="Mostrar/ocultar dia">' + IC.seta + '</span><span class="dia-num">' + (foraDatas ? 'Fora' : 'Dia ' + n) + '</span><h3>' + fmtDia(d) + '</h3>' +
+        (rec && lista.length ? '<span class="dia-cont">' + lista.length + (lista.length === 1 ? ' atividade' : ' atividades') + '</span>' : '') +
         (d === hoje ? '<span class="tag-hoje">Hoje</span>' : '') +
-        '<button class="dia-add" onclick="novaAtividade(\'' + d + '\')" aria-label="Adicionar neste dia">' + IC.plus + '</button></div>' +
-        (lista.length ? lista.map(cardAtividade).join('') : '<button class="dia-vazio" onclick="novaAtividade(\'' + d + '\')">Nada planejado. Toque para adicionar.</button>') +
-        '</section>';
+        '<button class="dia-add" onclick="event.stopPropagation(); novaAtividade(\'' + d + '\')" aria-label="Adicionar neste dia">' + IC.plus + '</button></div>' +
+        '<div class="dia-lista" data-dia="' + d + '">' +
+        (lista.length ? lista.map(a => '<div class="ativ-wrap" data-id="' + a.id + '">' + cardAtividade(a) + '</div>').join('') : '<button class="dia-vazio" onclick="novaAtividade(\'' + d + '\')">Nada planejado. Toque para adicionar.</button>') +
+        '</div></section>';
     }).join('');
     $('abaRoteiro').innerHTML = html;
   }
@@ -1446,6 +1525,7 @@
     const extras = [];
     if (a.valor != null) extras.push('<span class="mini valor">' + brl(a.valor) + '</span>');
     return traj + '<div class="ativ ' + (a.cor || '') + (a.feito ? ' feito' : '') + '" onclick="editarAtividade(\'' + a.id + '\')">' +
+      '<span class="alca-arrastar" onpointerdown="iniciarArraste(event)" onclick="event.stopPropagation()" aria-label="Arrastar para reordenar">' + IC.grip + '</span>' +
       '<div class="corpo">' + (textoHora(a) ? '<div class="hora">' + textoHora(a) + '</div>' : '') +
       '<div class="titulo">' + titulo + '</div>' +
       (extras.length ? '<div class="extras">' + extras.join('') + '</div>' : '') +
@@ -1463,6 +1543,7 @@
     if (c) nav.scrollTo({ left: c.offsetLeft - nav.clientWidth / 2 + c.offsetWidth / 2, behavior: semAnimar ? 'auto' : 'smooth' });
   }
   function irParaDia(d) {
+    if (diasOcultos().includes(d)) alternarDia(d);   // dia recolhido: abre
     marcarChip(d);
     const el = $('dia-' + d); if (!el) return;
     travaSpy = Date.now() + 900;   // não deixa a rolagem trocar a seleção durante a animação
@@ -1516,10 +1597,12 @@
     $('faSaidaP').value = ''; $('faChegP').value = '';
     corSel = ''; renderCores();
     $('faAcoes').classList.add('oculto');
+    $('faPos').innerHTML = '';
     msg('faMsg', '');
     abrirSheet('sheetAtiv');
   }
   function editarAtividade(id) {
+    if (Date.now() - fimArrasteEm < 400) return;
     const a = dadosAtuais().atividades.find(x => x.id === id); if (!a) return;
     editando = a;
     $('tituloFormAtiv').textContent = 'Editar atividade';
@@ -1532,6 +1615,7 @@
     $('faLocal').value = a.local || ''; $('faObs').value = a.obs || '';
     corSel = a.cor || ''; renderCores();
     $('faAcoes').classList.remove('oculto');
+    mostrarPosicao(true);
     msg('faMsg', '');
     abrirSheet('sheetAtiv');
   }
@@ -1567,6 +1651,86 @@
     [doDia[i], doDia[j]] = [doDia[j], doDia[i]];
     doDia.forEach((x, k) => { if (x.ordem !== k + 1) mudarReg('atividades', x, { ordem: k + 1 }); });
     ordenarAtividades(); salvarCache(); renderRoteiro();
+    mostrarPosicao(); piscar(editando.id);
+  }
+  // Mostra no formulário onde a atividade está no dia (feedback do Subir/Descer)
+  function mostrarPosicao(semAnimar) {
+    const el = $('faPos'); if (!editando) { el.innerHTML = ''; return; }
+    const a = atual('atividades', editando), doDia = dadosAtuais().atividades.filter(x => x.data === a.data), i = doDia.findIndex(x => x.id === a.id);
+    const ant = doDia[i - 1], prox = doDia[i + 1];
+    el.innerHTML = '<b>Posição ' + (i + 1) + ' de ' + doDia.length + '</b> no dia' +
+      (ant ? '<br>depois de: ' + esc(ant.titulo) : '') + (prox ? '<br>antes de: ' + esc(prox.titulo) : '');
+    if (!semAnimar) { el.classList.remove('pisca-txt'); void el.offsetWidth; el.classList.add('pisca-txt'); }
+  }
+  function piscar(id) {
+    const c = document.querySelector('.ativ-wrap[data-id="' + id + '"] .ativ'); if (!c) return;
+    c.classList.remove('pisca'); void c.offsetWidth; c.classList.add('pisca');
+    setTimeout(() => c.classList.remove('pisca'), 1300);
+  }
+
+  // ---------- Arrastar pela alça (≡) para reordenar, inclusive para outro dia ----------
+  let arr = null, fimArrasteEm = 0;
+  function iniciarArraste(e) {
+    if (e.button > 0 || arr) return;
+    e.preventDefault(); e.stopPropagation();
+    const el = e.target.closest('.ativ-wrap'); if (!el) return;
+    const r = el.getBoundingClientRect(), ph = document.createElement('div');
+    ph.className = 'ativ-ph'; ph.style.height = Math.max(20, r.height - 6) + 'px';
+    el.after(ph);
+    Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px' });
+    el.classList.add('arrastando'); document.body.classList.add('arrastando');
+    arr = { el, ph, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, raf: 0 };
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {}
+    window.addEventListener('pointermove', moverArraste, { passive: false });
+    window.addEventListener('pointerup', fimArraste);
+    window.addEventListener('pointercancel', fimArraste);
+    window.addEventListener('touchmove', bloquearToque, { passive: false });
+    arr.raf = requestAnimationFrame(rolarArraste);
+  }
+  function bloquearToque(e) { if (arr) e.preventDefault(); }
+  function moverArraste(e) {
+    if (!arr) return;
+    e.preventDefault();
+    arr.x = e.clientX; arr.y = e.clientY;
+    arr.el.style.top = (arr.y - arr.dy) + 'px';
+    posicionarPh();
+  }
+  function posicionarPh() {
+    const alvo = document.elementFromPoint(arr.x, arr.y), dia = alvo && alvo.closest('#abaRoteiro .dia');
+    if (!dia || dia.classList.contains('recolhido')) return;
+    const lista = dia.querySelector('.dia-lista');
+    const antes = [...lista.querySelectorAll('.ativ-wrap')].find(w => w !== arr.el && arr.y < w.getBoundingClientRect().top + w.offsetHeight / 2);
+    if (antes) { if (antes.previousElementSibling !== arr.ph) antes.before(arr.ph); }
+    else if (lista.lastElementChild !== arr.ph) lista.append(arr.ph);
+  }
+  function rolarArraste() {   // rola a tela quando o dedo chega perto do topo/rodapé
+    if (!arr) return;
+    const topo = alturaTopo() + 40, base = window.innerHeight - 70;
+    const v = arr.y < topo ? (arr.y - topo) / 4 : arr.y > base ? (arr.y - base) / 4 : 0;
+    if (v) { window.scrollBy(0, Math.max(-22, Math.min(22, v))); posicionarPh(); }
+    arr.raf = requestAnimationFrame(rolarArraste);
+  }
+  function fimArraste() {
+    if (!arr) return;
+    const { el, ph, raf } = arr; arr = null;
+    cancelAnimationFrame(raf);
+    window.removeEventListener('pointermove', moverArraste);
+    window.removeEventListener('pointerup', fimArraste);
+    window.removeEventListener('pointercancel', fimArraste);
+    window.removeEventListener('touchmove', bloquearToque);
+    ph.replaceWith(el);
+    el.classList.remove('arrastando'); el.removeAttribute('style');
+    document.body.classList.remove('arrastando');
+    fimArrasteEm = Date.now();
+    const ats = dadosAtuais().atividades; let mudou = false;
+    document.querySelectorAll('#abaRoteiro .dia-lista').forEach(l => {
+      [...l.querySelectorAll('.ativ-wrap')].forEach((w, k) => {
+        const a = ats.find(x => x.id === w.dataset.id); if (!a) return;
+        if (a.data !== l.dataset.dia || a.ordem !== k + 1) { mudarReg('atividades', a, { data: l.dataset.dia, ordem: k + 1 }); mudou = true; }
+      });
+    });
+    ordenarAtividades(); salvarCache(); renderRoteiro();
+    if (mudou) piscar(el.dataset.id);
   }
   async function excluirAtividade() {
     if (!editando) return;
@@ -1705,35 +1869,93 @@
     renderChecklist(); fecharSheet('sheetCheck');
   }
 
-  // ---------- Notas ----------
-  let timerNotas;
-  function notasAlteradas() {
-    $('notasStatus').textContent = 'Editando...';
-    clearTimeout(timerNotas);
-    timerNotas = setTimeout(salvarNotas, 1000);
+  // ---------- Notas (várias; guardadas como lista JSON no campo obs da viagem) ----------
+  let notaEdit = null;
+  function lerNotas(v) {
+    const s = (v && v.obs) || '';
+    if (!s.trim()) return [];
+    if (s.charAt(0) === '[') { try { const a = JSON.parse(s); if (Array.isArray(a)) return a; } catch (e) {} }
+    return [{ id: 'antiga', texto: s, em: (v && v.criado_em) || new Date().toISOString() }];   // nota única do formato antigo
   }
-  async function salvarNotas() {
+  function gravarNotas(lista) {
     const v = viagemAtual(); if (!v) return;
-    const obs = $('txtNotas').value;
-    mudarReg('viagens', v, { obs: obs || null });
-    $('notasStatus').textContent = 'Salvo';
+    mudarReg('viagens', v, { obs: lista.length ? JSON.stringify(lista) : null });
+    renderNotas();
+  }
+  function fmtQuando(iso) { const d = new Date(iso); return isNaN(d) ? '' : pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function renderNotas() {
+    const ns = lerNotas(viagemAtual());
+    $('listaNotas').innerHTML = ns.length
+      ? ns.map(n => '<div class="nota" onclick="editarNota(\'' + n.id + '\')"><div class="txt">' + esc(n.texto) + '</div><small>' + fmtQuando(n.em) + '</small></div>').join('')
+      : '<p class="info-roteiro" style="text-align:center">Nenhuma nota ainda.</p>';
+  }
+  function adicionarNota() {
+    const t = $('txtNotas').value.trim(); if (!t) return;
+    const ns = lerNotas(viagemAtual());
+    ns.unshift({ id: uuid(), texto: t, em: new Date().toISOString() });
+    $('txtNotas').value = '';
+    gravarNotas(ns); toast('Nota salva');
+  }
+  function editarNota(id) {
+    const n = lerNotas(viagemAtual()).find(x => x.id === id); if (!n) return;
+    notaEdit = id; $('fnTexto').value = n.texto;
+    abrirSheet('sheetNota');
+  }
+  function salvarNota() {
+    const t = $('fnTexto').value.trim(); if (!t) return;
+    gravarNotas(lerNotas(viagemAtual()).map(n => n.id === notaEdit ? Object.assign(n, { texto: t }) : n));
+    fecharSheet('sheetNota');
+  }
+  async function excluirNota() {
+    if (!await confirmar('Excluir nota?', $('fnTexto').value.slice(0, 80), 'Excluir', true)) return;
+    gravarNotas(lerNotas(viagemAtual()).filter(n => n.id !== notaEdit));
+    fecharSheet('sheetNota');
   }
 
   // ---------- Vouchers ----------
+  const SENTIDOS = { ida: 'Ida', volta: 'Volta' };
+  function abrirPastaV(t, s) { pastaV = t || null; sentidoV = s || null; renderVouchers(); atualizarFab(); window.scrollTo({ top: 0 }); }
+  function pastaHtml(acao, cls, icone, nome, qtd) {
+    return '<button class="pasta" onclick="' + acao + '"><div class="ic ' + cls + '">' + icone + '</div><div><b>' + nome + '</b><small>' + qtd + (qtd === 1 ? ' voucher' : ' vouchers') + '</small></div></button>';
+  }
+  function cardVoucher(v) {
+    return '<button class="voucher" onclick="abrirVoucher(\'' + v.id + '\')"><div class="thumb t-' + v.tipo + '" id="th-' + v.id + '">' + IC[v.tipo] +
+      (v.arquivo ? '<span class="fmt">' + (v.mime === 'application/pdf' ? 'PDF' : 'IMG') + '</span>' : '') + '</div><div class="info"><b>' + esc(v.titulo) + '</b>' +
+      '<small>' + (v.obs ? esc(v.obs.split('\n')[0]) : TIPOS_VOUCHER[v.tipo] + (SENTIDOS[v.sentido] ? ' · ' + SENTIDOS[v.sentido] : '')) + '</small>' +
+      (v.arquivo ? '<small class="off" id="off-' + v.id + '"></small>' : '') + '</div></button>';
+  }
   function renderVouchers() {
     const vs = dadosAtuais().vouchers;
     if (!vs.length) {
+      pastaV = sentidoV = null;
       $('abaVouchers').innerHTML = '<div class="vazio"><div class="ic">' + IC.passeio + '</div><h3>Nenhum voucher</h3><p>Guarde aqui o voucher do voo, ônibus, carro e hotel. Ficam disponíveis mesmo sem internet.</p><button class="btn btn-primary" onclick="novoVoucher()">' + IC.plus + 'Adicionar voucher</button></div>';
       return;
     }
-    const ordem = { voo: 1, onibus: 2, carro: 3, hotel: 4, passeio: 5, outro: 6 };
-    const lista = [...vs].sort((a, b) => (ordem[a.tipo] - ordem[b.tipo]) || (a.criado_em < b.criado_em ? -1 : 1));
-    $('abaVouchers').innerHTML = '<div class="vouchers">' + lista.map(v =>
-      '<button class="voucher" onclick="abrirVoucher(\'' + v.id + '\')"><div class="thumb t-' + v.tipo + '" id="th-' + v.id + '">' + IC[v.tipo] +
-      (v.arquivo ? '<span class="fmt">' + (v.mime === 'application/pdf' ? 'PDF' : 'IMG') + '</span>' : '') + '</div><div class="info"><b>' + esc(v.titulo) + '</b>' +
-      '<small>' + (v.obs ? esc(v.obs.split('\n')[0]) : TIPOS_VOUCHER[v.tipo]) + '</small>' +
-      (v.arquivo ? '<small class="off" id="off-' + v.id + '"></small>' : '') + '</div></button>').join('') + '</div>';
+    if (pastaV && !vs.some(v => v.tipo === pastaV)) pastaV = sentidoV = null;
+    if (!pastaV) {   // raiz: uma pasta por tipo
+      const tipos = Object.keys(TIPOS_VOUCHER).filter(t => vs.some(v => v.tipo === t));
+      $('abaVouchers').innerHTML = '<div class="pastas">' + tipos.map(t =>
+        pastaHtml("abrirPastaV('" + t + "')", 't-' + t, IC[t], TIPOS_VOUCHER[t], vs.filter(v => v.tipo === t).length)).join('') + '</div>';
+      return;
+    }
+    const doTipo = vs.filter(v => v.tipo === pastaV).sort((a, b) => a.criado_em < b.criado_em ? -1 : 1);
+    if (sentidoV && !doTipo.some(v => v.sentido === sentidoV)) sentidoV = null;
+    const mig = '<div class="migalha"><button onclick="abrirPastaV()">Vouchers</button><span>›</span>' +
+      (sentidoV ? '<button onclick="abrirPastaV(\'' + pastaV + '\')">' + TIPOS_VOUCHER[pastaV] + '</button><span>›</span><b>' + SENTIDOS[sentidoV] + '</b>' : '<b>' + TIPOS_VOUCHER[pastaV] + '</b>') + '</div>';
+    let subs = '', lista;
+    if (sentidoV) lista = doTipo.filter(v => v.sentido === sentidoV);
+    else {   // dentro do tipo: subpastas Ida/Volta (só se algum voucher tiver) + os sem ida/volta
+      const ss = Object.keys(SENTIDOS).filter(s => doTipo.some(v => v.sentido === s));
+      if (ss.length) subs = '<div class="pastas">' + ss.map(s =>
+        pastaHtml("abrirPastaV('" + pastaV + "','" + s + "')", 't-' + pastaV, IC[s], SENTIDOS[s], doTipo.filter(v => v.sentido === s).length)).join('') + '</div>';
+      lista = doTipo.filter(v => !SENTIDOS[v.sentido]);
+    }
+    $('abaVouchers').innerHTML = mig + subs + (lista.length ? '<div class="vouchers">' + lista.map(cardVoucher).join('') + '</div>' : '');
     lista.forEach(v => { if (v.arquivo) mostrarMiniatura(v); });
+  }
+  function renderSentidos() {
+    $('fvoSentidos').innerHTML = [['', 'Nenhum'], ['ida', 'Ida'], ['volta', 'Volta']].map(([k, n]) =>
+      '<button type="button" class="chip' + (k === sentidoSel ? ' sel' : '') + '" onclick="sentidoSel=\'' + k + '\'; renderSentidos()">' + (k ? IC[k] : '') + n + '</button>').join('');
   }
   const urlsMini = {};
   async function mostrarMiniatura(v) {
@@ -1823,22 +2045,22 @@
     tipoSel = k; renderTipos();
   }
   function novoVoucher() {
-    editando = null; arquivoNovo = null; tipoSel = 'outro';
+    editando = null; arquivoNovo = null; tipoSel = pastaV || 'outro'; sentidoSel = sentidoV || '';
     $('tituloFormVoucher').textContent = 'Novo voucher';
     $('fvoTitulo').value = ''; $('fvoObs').value = ''; $('fvoArquivo').value = '';
     $('fvoArqNome').textContent = 'Toque para escolher'; $('fvoPrevia').classList.add('oculto');
-    renderTipos(); $('fvoExcluir').classList.add('oculto'); msg('fvoMsg', '');
+    renderTipos(); renderSentidos(); $('fvoExcluir').classList.add('oculto'); msg('fvoMsg', '');
     abrirSheet('sheetVoucher');
   }
   function editarVoucher(id) {
     const v = dadosAtuais().vouchers.find(x => x.id === id); if (!v) return;
-    editando = v; arquivoNovo = null; tipoSel = v.tipo;
+    editando = v; arquivoNovo = null; tipoSel = v.tipo; sentidoSel = v.sentido || '';
     $('tituloFormVoucher').textContent = 'Editar voucher';
     $('fvoTitulo').value = v.titulo; $('fvoObs').value = v.obs || ''; $('fvoArquivo').value = '';
     $('fvoArqNome').textContent = v.arquivo ? 'Arquivo atual (toque para trocar)' : 'Toque para escolher';
     $('fvoPrevia').classList.add('oculto');
     if (urlsMini[v.arquivo]) { $('fvoPrevia').src = urlsMini[v.arquivo]; $('fvoPrevia').classList.remove('oculto'); }
-    renderTipos(); $('fvoExcluir').classList.remove('oculto'); msg('fvoMsg', '');
+    renderTipos(); renderSentidos(); $('fvoExcluir').classList.remove('oculto'); msg('fvoMsg', '');
     abrirSheet('sheetVoucher');
   }
   function arquivoEscolhido(inp) {
@@ -1868,6 +2090,7 @@
   async function salvarVoucher() {
     const corpo = { tipo: tipoSel, titulo: $('fvoTitulo').value.trim(), obs: $('fvoObs').value.trim() || null };
     if (!corpo.titulo) return msg('fvoMsg', 'Informe o título.', 'erro');
+    if (sentidoSel || (editando && atual('vouchers', editando).sentido)) corpo.sentido = sentidoSel || null;
     const btn = $('fvoSalvar'); ocupado(btn, true);
     try {
       if (arquivoNovo) {
@@ -1887,6 +2110,7 @@
         corpo.viagem_id = vid;
         novoReg('vouchers', corpo);
       }
+      pastaV = corpo.tipo; sentidoV = corpo.sentido || null;   // abre a pasta onde o voucher ficou
       renderVouchers(); fecharSheet('sheetVoucher');
     } catch (e) { tratarErro(e, 'fvoMsg'); }
     ocupado(btn, false);
